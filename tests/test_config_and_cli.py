@@ -108,7 +108,7 @@ def cli_home(tmp_path, monkeypatch):
                 ),
             )
         if request.url.host == "openrouter.ai":
-            return chat({"ideas": [idea_data(confidence="high", relevant_for_hours=30)]})
+            return chat({"ideas": [idea_data(confidence="low", relevant_for_hours=30)]})
         return httpx.Response(200, json={})
 
     real = cli.make_client

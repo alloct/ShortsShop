@@ -24,6 +24,10 @@ creator:
   format: Fast gameplay clips with voiceover
   tone: Friendly and a bit sarcastic
   turnaround_hours: 24   # how long it takes you to make and post a Short
+  # How choosy the AI is. relaxed: an idea whenever something could work.
+  # balanced: looks for one good idea each run. strict: only the very best, so
+  # many runs give nothing.
+  pickiness: balanced
   footage_available:
     - My own Minecraft and Fortnite recordings
   past_hits: []          # e.g. ["Hidden room in my old world"]

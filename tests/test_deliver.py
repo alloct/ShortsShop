@@ -167,3 +167,12 @@ def test_a_dead_webhook_is_tried_less_and_less_often():
     patient(start + timedelta(days=2))
     patient(start + timedelta(days=2, minutes=1))
     assert tries[-1] - tries[-2] == timedelta(minutes=1)  # back to normal
+
+
+def test_a_run_someone_started_posts_everything_now(store):
+    save(store, QUIET, at(11, 4), title="Waiting", relevant_for_hours=72)
+    save(store, QUIET, at(11, 5), title="New", relevant_for_hours=72)
+    discord = FakeDiscord()
+    assert deliver(QUIET, store, discord, at(11, 5)) == 0  # quiet hours, no digest due
+    assert deliver(QUIET, store, discord, at(11, 5), everything=True) == 2
+    assert deliver(QUIET, store, discord, at(11, 23)) == 0  # not repeated in the digest

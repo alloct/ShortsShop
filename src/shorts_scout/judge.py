@@ -80,14 +80,29 @@ def judge(ctx: Context, result: RunResult) -> RunResult:
 
     # Links come from the original candidates, including YouTube ones the AI wasn't shown.
     by_id = {c.id: c for c in result.candidates}
-    ideas = []
+    ideas, too_late = [], 0
     for idea in answer.value.ideas:
         if idea.relevant_for_hours < ctx.config.creator.turnaround_hours:
-            log.info("Dropped an idea that would be out of date before it could be made")
+            too_late += 1
             continue
         items = {i.key: i for cid in idea.candidate_ids for i in by_id[cid].items}
         ideas.append(
             ReadyIdea(idea=idea, items=list(items.values()), model=answer.model, created_at=ctx.now)
         )
-    note = f"{answer.model} answered using {answer.level.value}."
+    notes = [
+        f"{answer.model} saw {len(candidates)} of {len(result.candidates)} candidates and "
+        f"answered using {answer.level.value}."
+    ]
+    if len(candidates) < len(result.candidates):
+        notes.append("The rest were only YouTube videos (ai.share_youtube_with_ai is off).")
+    if too_late:
+        hours = ctx.config.creator.turnaround_hours
+        notes.append(
+            f"Dropped {too_late} that would be out of date within your turnaround time of "
+            f"{hours} hours (creator.turnaround_hours)."
+        )
+    if not answer.value.ideas:
+        reason = answer.value.no_idea_reason or "It gave no reason."
+        notes.append(f"It found nothing good enough: {reason}")
+    note = " ".join(notes)
     return result.model_copy(update={"ideas": ideas, "ai_note": note, "ai_ok": True})

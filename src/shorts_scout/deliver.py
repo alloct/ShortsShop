@@ -58,14 +58,20 @@ def last_digest_slot(now: datetime, config: Config) -> datetime:
     return slot
 
 
-def deliver(config: Config, storage: Storage, discord: Discord, now: datetime) -> int:
-    """Post whatever is due. Safe to call often. Returns the number of ideas posted."""
+def deliver(
+    config: Config, storage: Storage, discord: Discord, now: datetime, everything: bool = False
+) -> int:
+    """Post whatever is due. Safe to call often. Returns the number of ideas posted.
+
+    `everything` skips the wait for the digest and quiet hours, for runs a person started.
+    """
     expired = storage.drop_expired_ideas(now)
     if expired:
         log.info("Dropped %d waiting ideas that are no longer timely", expired)
     if storage.moment("digest") is None:
         storage.set_moment("digest", now)  # first start: wait for the next digest time
-    if in_quiet_hours(config.discord.quiet_hours, now.astimezone(ZoneInfo(config.timezone)).time()):
+    local_time = now.astimezone(ZoneInfo(config.timezone)).time()
+    if not everything and in_quiet_hours(config.discord.quiet_hours, local_time):
         return 0
 
     for name, failures, message in storage.problems_to_report(config.discord.alert_after_failures):
@@ -81,7 +87,12 @@ def deliver(config: Config, storage: Storage, discord: Discord, now: datetime) -
         storage.remove_idea(idea_id)
         posted += 1
 
-    if storage.moment("digest") < last_digest_slot(now, config):
+    if everything:
+        for idea_id, ready in storage.waiting_ideas(urgent=False):
+            discord.post(embed=build_embed(ready))
+            storage.remove_idea(idea_id)
+            posted += 1
+    elif storage.moment("digest") < last_digest_slot(now, config):
         waiting = storage.waiting_ideas(urgent=False)
         for number, (idea_id, ready) in enumerate(waiting):
             heading = f"**Daily digest: {len(waiting)} idea{'s' * (len(waiting) != 1)}**"

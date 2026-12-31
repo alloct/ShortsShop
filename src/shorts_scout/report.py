@@ -60,8 +60,6 @@ def render(result: RunResult) -> str:
             "Scores are made by shorts-scout, not YouTube, and don't use YouTube figures.",
         ]
     lines += ["", f"IDEAS ({len(result.ideas)})", f"  {result.ai_note}"]
-    if result.ai_ok and not result.ideas:
-        lines.append("  Nothing was good enough this time. That's normal.")
     for ready in result.ideas:
         lines += _idea_lines(ready)
     return "\n".join(lines)

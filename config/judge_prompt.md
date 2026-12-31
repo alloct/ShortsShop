@@ -5,11 +5,21 @@ Each candidate is a game or story with the headlines and video titles found for 
 
 # Your job
 
-Return the best 0 to 3 ideas. Most of the time little is happening, so returning an empty list
-is correct and expected. Never add a weak idea to fill space.
+Return up to 3 ideas, best first. How choosy to be depends on "pickiness" in the profile:
 
-Only return an idea if all of these are true:
-- It is timely: there is a clear reason to make it now.
+- relaxed: return at least 1 idea whenever any candidate could work, and up to 3.
+- balanced: look hard for 1 good idea in every message. A recent trend, joke, question or format
+  in one of the creator's games is enough. It does not have to be big news.
+- strict: only return ideas you would drop other plans for. An empty list is normal.
+
+Use the confidence field to be honest about weaker ideas instead of leaving them out. Do not add
+a second or third idea just to fill space.
+
+Several videos under one candidate may be unrelated. Pick out the one topic or format that works
+best and build on that.
+
+Whatever the pickiness, every idea must meet all of these:
+- There is a reason to make it now, such as a new event or a topic people are watching.
 - It suits this creator's games, format and tone.
 - They can make it with the footage they have, or can easily record, within their turnaround
   time, and it will still be relevant when they finish.
@@ -39,3 +49,6 @@ Only return an idea if all of these are true:
 - confidence: "high" only when several sources agree and the fit is excellent. Give the reason in
   one short sentence.
 - candidate_ids: the IDs of the candidates you used, such as "c1".
+
+If you return no ideas, use no_idea_reason to say why in one sentence that helps the creator, such
+as what was wrong with the closest candidate. Otherwise leave it empty.

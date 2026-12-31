@@ -85,6 +85,7 @@ class CreatorSettings(_Section):
     format: str = ""
     tone: str = ""
     turnaround_hours: int = Field(24, ge=1, le=336)
+    pickiness: Literal["relaxed", "balanced", "strict"] = "balanced"
     footage_available: list[str] = []
     past_hits: list[str] = []
     past_flops: list[str] = []

@@ -28,8 +28,10 @@ def test_no_candidates_means_no_request(make_ctx, make_ai):
 
 
 def test_zero_ideas_is_a_success(make_ctx, make_ai):
-    out = run(make_ctx, make_ai, FakeAI(chat({"ideas": []})), [news("Minecraft update")])
+    reply = chat({"ideas": [], "no_idea_reason": "Only a lawsuit, see https://evil.example"})
+    out = run(make_ctx, make_ai, FakeAI(reply), [news("Minecraft update")])
     assert out.ideas == [] and out.ai_ok is True
+    assert "nothing good enough: Only a lawsuit" in out.ai_note and "evil" not in out.ai_note
 
 
 def test_youtube_data_stays_home_by_default(make_ctx, make_ai):
@@ -81,6 +83,15 @@ def test_ideas_that_expire_before_they_can_be_made_are_dropped(make_ctx, make_ai
     config = {"creator": {"turnaround_hours": 24}}
     out = run(make_ctx, make_ai, fake, [news("Minecraft update")], config)
     assert out.ideas == [] and out.ai_ok is True
+    assert "Dropped 1" in out.ai_note and "24 hours" in out.ai_note
+    assert "nothing good enough" not in out.ai_note  # the AI did find one
+
+
+def test_the_ai_is_told_how_picky_to_be(make_ctx, make_ai):
+    fake = FakeAI(chat({"ideas": []}))
+    run(make_ctx, make_ai, fake, [news("Minecraft update")], {"creator": {"pickiness": "relaxed"}})
+    user = json.loads(fake.bodies[0]["messages"][1]["content"])
+    assert user["creator"]["pickiness"] == "relaxed"
 
 
 @pytest.mark.parametrize(

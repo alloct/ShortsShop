@@ -139,7 +139,8 @@ class Idea(BaseModel):
 
 
 class Verdict(BaseModel):
-    ideas: list[Idea] = Field(description="0 to 3 ideas. An empty list is a good answer")
+    ideas: list[Idea] = Field(description="Up to 3 ideas, best first")
+    no_idea_reason: AIText = Field("", description="If ideas is empty, one sentence on why")
 
     @model_validator(mode="after")
     def _at_most_three(self) -> Verdict:

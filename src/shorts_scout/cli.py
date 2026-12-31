@@ -127,11 +127,8 @@ def cmd_run_once(args: argparse.Namespace) -> int:
             discord = Discord(webhook_url(app.secrets), app.client)
             result = app.scout_and_save(now)
             print(redact(render(result)))
-            posted = deliver(app.config, app.storage, discord, now)
-            print(
-                f"\nPosted {posted} to Discord. Other ideas wait for the daily digest, "
-                "which needs the app to be running."
-            )
+            posted = deliver(app.config, app.storage, discord, now, everything=True)
+            print(f"\nPosted {posted} to Discord.")
     # Fail only if nothing worked at all.
     return 0 if any(r.ok for r in result.reports) and result.ai_ok is not False else 1
 

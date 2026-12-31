@@ -4,7 +4,7 @@ Finds timely ideas for gaming Shorts and posts the best ones to your Discord.
 
 Every 3 hours it checks recent popular gaming videos on YouTube, gaming news, and Steam player
 counts. It works out what's unusual or getting attention, then asks an AI to pick up to three ideas
-that suit **your** games, style and footage. If nothing is good, it stays quiet.
+that suit **your** games, style and footage. If nothing fits, it stays quiet.
 
 It runs on your own computer with your own keys, and it can run for free.
 
@@ -203,6 +203,7 @@ This uses real quota. It shows every candidate, its score and the reason.
 
 - **Too few ideas:** add games to `my_games`, add news feeds, or lower `detect.min_score` to 1.
   Allowing `ai.share_youtube_with_ai` helps most, but read [COMPLIANCE.md](COMPLIANCE.md) first.
+- **Choosier or less choosy:** set `creator.pickiness` to `relaxed`, `balanced` or `strict`.
 - **Too many, or too generic:** raise `detect.min_score`, and fill in `past_hits`, `past_flops` and
   `avoid`. Specific examples work best.
 - **Ideas you can't make in time:** set `creator.turnaround_hours` honestly. Anything that would be
@@ -212,6 +213,16 @@ This uses real quota. It shows every candidate, its score and the reason.
   address, such as `- {name: Factorio, steam_appid: 427520}`.
 - **Add a news feed:** add its name and RSS address under `rss.feeds`. Check that the site's terms
   allow it. Several big sites don't, which is why they aren't included.
+
+### Run it now
+
+```
+docker compose run --rm shorts-scout run-once
+```
+
+This does a full run and posts every idea to Discord straight away, including any waiting for the
+digest, even in quiet hours. If there are no ideas, it tells you why. Scheduled runs still use the
+digest.
 
 ## Troubleshooting
 
