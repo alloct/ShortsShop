@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from shorts_scout.models import Item, RunResult
+import re
+
+from shorts_scout.discord import build_embed
+from shorts_scout.models import Item, ReadyIdea, RunResult
 
 
 def _item_lines(item: Item) -> list[str]:
@@ -17,6 +20,21 @@ def _item_lines(item: Item) -> list[str]:
         lines.append(f"       YouTube data (likely Short): {', '.join(figures)}")
     lines.append(f"       {item.url}")
     return lines
+
+
+def _idea_lines(ready: ReadyIdea) -> list[str]:
+    """Show the real Discord message, minus its formatting marks."""
+
+    def readable(text: str) -> str:
+        text = re.sub(r"<t:\d+:R>", "at the time of this run", text)
+        return re.sub(r"\\(.)", r"\1", text)
+
+    embed = build_embed(ready)
+    lines = ["", f"  === {readable(embed['title'])} ==="]
+    for field in embed["fields"]:
+        lines.append(f"  {field['name']}")
+        lines += [f"    {line}" for line in readable(field["value"]).splitlines()]
+    return [*lines, f"  ({embed['footer']['text']})"]
 
 
 def render(result: RunResult) -> str:
@@ -40,4 +58,9 @@ def render(result: RunResult) -> str:
             "",
             "Scores are made by shorts-scout, not YouTube, and don't use YouTube figures.",
         ]
+    lines += ["", f"IDEAS ({len(result.ideas)})", f"  {result.ai_note}"]
+    if result.ai_ok and not result.ideas:
+        lines.append("  Nothing was good enough this time. That's normal.")
+    for ready in result.ideas:
+        lines += _idea_lines(ready)
     return "\n".join(lines)

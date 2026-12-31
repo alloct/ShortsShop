@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 import os
+from datetime import time
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 
 class ConfigError(Exception):
@@ -50,17 +60,94 @@ class Game(_Section):
     aliases: list[Annotated[str, Field(min_length=1)]] = []
 
 
+class CreatorSettings(_Section):
+    """Tells the AI who the ideas are for."""
+
+    format: str = ""
+    tone: str = ""
+    turnaround_hours: int = Field(24, ge=1, le=336)
+    footage_available: list[str] = []
+    past_hits: list[str] = []
+    past_flops: list[str] = []
+    avoid: list[str] = []
+
+
+class AISettings(_Section):
+    preset: Literal[
+        "openrouter",
+        "gemini",
+        "openai",
+        "groq",
+        "mistral",
+        "deepseek",
+        "ollama",
+        "lmstudio",
+        "anthropic",
+        "custom",
+    ] = "openrouter"
+    model: str = ""
+    fallback_models: list[Annotated[str, Field(min_length=1)]] = []
+    adapter: Literal["openai_compatible", "anthropic"] | None = None
+    base_url: str | None = Field(None, pattern=r"^https?://[^\s]+$")
+    timeout: float = Field(120, ge=5, le=900)
+    max_output_tokens: int = Field(8000, ge=500)
+    extra_headers: dict[str, str] = {}
+    extra_body: dict[str, Any] = {}
+    max_requests_per_run: int = Field(4, ge=1, le=20)
+    max_requests_per_day: int = Field(40, ge=1)
+    share_youtube_with_ai: bool = False
+
+
+class QuietHours(_Section):
+    start: time
+    end: time
+
+
+class DiscordSettings(_Section):
+    digest_time: time = time(18, 0)
+    urgent_within_hours: int = Field(48, ge=1, le=168)
+    quiet_hours: QuietHours | None = None
+    alert_after_failures: int = Field(3, ge=1, le=50)
+
+
 class Config(_Section):
+    timezone: str = "UTC"
+    run_every_hours: int = Field(3, ge=1, le=24)
     my_games: list[Annotated[str, Field(min_length=1)]] = []
     youtube: YouTubeSettings = YouTubeSettings()
     rss: RssSettings = RssSettings()
     detect: DetectSettings = DetectSettings()
+    creator: CreatorSettings = CreatorSettings()
+    ai: AISettings = AISettings()
+    discord: DiscordSettings = DiscordSettings()
     retention_days: int = Field(28, ge=1, le=29)
     known_games: list[Game] = []
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (KeyError, ValueError, OSError):
+            raise ValueError(
+                f'"{value}" is not a known timezone. Use a name like America/New_York'
+            ) from None
+        return value
+
+    @model_validator(mode="before")
+    @classmethod
+    def _empty_sections(cls, data: Any) -> Any:
+        """A section with every line commented out reads as nothing. Use its defaults."""
+        return {k: v for k, v in data.items() if v is not None} if isinstance(data, dict) else data
 
 
 class Secrets(BaseModel):
     youtube_api_key: SecretStr | None = None
+    ai_api_key: SecretStr | None = None
+    discord_webhook_url: SecretStr | None = None
+
+    def values(self) -> list[str]:
+        return [v.get_secret_value() for v in self.__dict__.values() if v]
 
 
 def config_dir() -> Path:
@@ -109,4 +196,4 @@ def read_env_file(path: Path) -> dict[str, str]:
 def load_secrets(path: Path) -> Secrets:
     """Real environment variables win over the .env file."""
     values = read_env_file(path) | {k: v for k, v in os.environ.items() if v}
-    return Secrets(youtube_api_key=values.get("YOUTUBE_API_KEY") or None)
+    return Secrets(**{name: values.get(name.upper()) or None for name in Secrets.model_fields})

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
+from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_validator
 
 # Control and text-direction characters. Collected text is untrusted, and these
 # could tamper with a terminal, a log file or the way a title reads.
@@ -58,6 +58,78 @@ class Candidate(BaseModel):
     items: list[Item]
 
 
+_LINK = re.compile(
+    r"(?:https?|ftp)://\S+|\bwww\.\S+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}/\S*|\bdiscord\.gg\b\S*", re.I
+)
+
+
+def _ai_text(value: str) -> str:
+    """Links always come from our own data, so any the AI wrote are removed."""
+    return clean_text(_LINK.sub("[link removed]", value))
+
+
+AIText = Annotated[str, AfterValidator(_ai_text)]
+
+
+class Beat(BaseModel):
+    start_second: int
+    end_second: int
+    action: AIText
+
+
+class Idea(BaseModel):
+    """What the AI returns. Descriptions are sent to it as part of the schema."""
+
+    title: AIText = Field(description="Working title for the Short")
+    is_rumour: bool = Field(description="True if any source is a rumour, leak or unconfirmed")
+    hook_line: AIText = Field(description="Words spoken in the first two seconds")
+    hook_visual: AIText = Field(description="What is on screen in the first two seconds")
+    beats: list[Beat] = Field(description="Outline from second 0, ending at second 20 to 30")
+    footage_needed: list[AIText] = Field(description="Clips to record or find")
+    why_now: AIText = Field(description="Why this is timely, using only the supplied sources")
+    relevant_for_hours: int = Field(description="Whole hours from now until this feels old")
+    confidence: Literal["low", "medium", "high"]
+    confidence_reason: AIText = Field(description="One short sentence")
+    candidate_ids: list[str] = Field(description="IDs of the candidates this idea is based on")
+
+    @model_validator(mode="after")
+    def _rules(self) -> Idea:
+        for name in ("title", "hook_line", "hook_visual", "why_now", "confidence_reason"):
+            if not getattr(self, name):
+                raise ValueError(f"{name} is empty")
+        if not self.candidate_ids:
+            raise ValueError("candidate_ids is empty")
+        if not 1 <= self.relevant_for_hours <= 720:
+            raise ValueError("relevant_for_hours must be between 1 and 720")
+        previous = 0
+        for beat in self.beats:
+            if beat.start_second < previous or beat.end_second <= beat.start_second:
+                raise ValueError("beats must be in order and must not overlap")
+            previous = beat.end_second
+        if not 20 <= previous <= 30:
+            raise ValueError("beats must end between second 20 and second 30")
+        return self
+
+
+class Verdict(BaseModel):
+    ideas: list[Idea] = Field(description="0 to 3 ideas. An empty list is a good answer")
+
+    @model_validator(mode="after")
+    def _at_most_three(self) -> Verdict:
+        if len(self.ideas) > 3:
+            raise ValueError("return at most 3 ideas")
+        return self
+
+
+class ReadyIdea(BaseModel):
+    """An accepted idea with the source items our own code attached."""
+
+    idea: Idea
+    items: list[Item]
+    model: str
+    created_at: AwareDatetime
+
+
 class SourceReport(BaseModel):
     name: str
     ok: bool
@@ -69,3 +141,6 @@ class RunResult(BaseModel):
     started_at: datetime
     reports: list[SourceReport]
     candidates: list[Candidate]
+    ideas: list[ReadyIdea] = []
+    ai_note: str = ""
+    ai_ok: bool | None = None  # None means the AI wasn't needed

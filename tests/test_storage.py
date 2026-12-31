@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from conftest import NOW, news, video
+from conftest import NOW, news, ready, video
 
 from shorts_scout.storage import Storage
 
@@ -41,11 +41,12 @@ def test_purge_removes_old_data_from_every_table_and_the_file(tmp_path):
     store = Storage(path)
     old = NOW - timedelta(days=29)
     store.save_items([video("old", title="OLDTITLEMARKER")], old)
-    store.mark_sent([video("old", title="OLDTITLEMARKER")], old)
+    store.queue_idea(ready([video("old", title="OLDTITLEMARKER")], created_at=old), False)
     store.save_items([news("fresh story")], NOW - timedelta(days=27))
     assert store.purge(NOW, 28) == 1
     assert store.db.execute("SELECT source FROM items").fetchall() == [("rss",)]
     assert store.sent_since(NOW - timedelta(days=99)) == {}
+    assert store.waiting_ideas(urgent=False) == []
     store.close()
     assert b"OLDTITLEMARKER" not in path.read_bytes()
 

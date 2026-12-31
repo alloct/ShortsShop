@@ -8,6 +8,7 @@ from typing import Protocol
 
 import httpx
 
+from shorts_scout.ai.client import AIClient
 from shorts_scout.config import Config, Secrets
 from shorts_scout.models import Item
 from shorts_scout.storage import Storage
@@ -24,6 +25,8 @@ class Context:
     storage: Storage
     client: httpx.Client
     now: datetime
+    ai: AIClient | None = None
+    judge_prompt: str = ""
 
 
 @dataclass

@@ -71,7 +71,13 @@ def fetch(
             before_attempt()
         wait = 2.0**attempt
         try:
-            with client.stream("GET", url, params=params, headers=headers) as response:
+            with client.stream(
+                "GET",
+                url,
+                params=params,
+                headers=headers,
+                follow_redirects=headers is None,  # never carry a key to another address
+            ) as response:
                 body = bytearray()
                 for chunk in response.iter_bytes():
                     body += chunk

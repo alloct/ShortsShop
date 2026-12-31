@@ -1,4 +1,4 @@
-"""One full run: purge, collect, detect."""
+"""One full run: purge, collect, detect, judge. Posting happens separately."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from datetime import timedelta
 
 from shorts_scout.detect import find_candidates
+from shorts_scout.judge import judge
 from shorts_scout.logs import redact
 from shorts_scout.models import Item, RunResult, SourceReport
 from shorts_scout.sources.base import Context, Source, SourceError
@@ -51,4 +52,7 @@ def run_pipeline(ctx: Context, sources: Sequence[Source]) -> RunResult:
     ctx.storage.save_items(items, ctx.now)
     since = ctx.now - timedelta(days=ctx.config.detect.repeat_after_days)
     candidates = find_candidates(items, ctx.storage.sent_since(since), ctx.config, ctx.now)
-    return RunResult(started_at=ctx.now, reports=reports, candidates=candidates)
+    result = RunResult(started_at=ctx.now, reports=reports, candidates=candidates)
+    if ctx.ai is None:
+        return result.model_copy(update={"ai_note": "The AI isn't set up, so there are no ideas."})
+    return judge(ctx, result)

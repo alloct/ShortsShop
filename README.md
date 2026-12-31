@@ -1,10 +1,10 @@
 # shorts-scout
 
-Finds timely gaming Shorts ideas from official APIs and news feeds, and (soon) posts the best
+Finds timely gaming Shorts ideas from official APIs and news feeds, and posts the best
 ones to your Discord.
 
-**Status: in development.** Collecting, ranking, the demo and the dry run work. AI judging and
-Discord posting come next. The full beginner guide arrives with the setup wizard.
+**Status: in development.** It works end to end, but setup is manual for now. Docker, the setup
+wizard and the full beginner guide are still to come.
 
 ## Try it (developers)
 
@@ -14,12 +14,21 @@ Needs [uv](https://docs.astral.sh/uv/).
 uv run shorts-scout demo
 ```
 
-For a real dry run, copy `config/config.example.yaml` to `config/config.yaml` and
-`config/.env.example` to `config/.env`, add your YouTube key, then:
+For real use:
+
+1. Copy `config/config.example.yaml` to `config/config.yaml`, and `config/.env.example` to
+   `config/.env`.
+2. In `.env`, add your YouTube key, AI key and Discord webhook.
+3. In `config.yaml`, set your games and profile, and choose an AI model (`ai.model`).
 
 ```
-uv run shorts-scout run-once --dry-run
+uv run shorts-scout run-once --dry-run   # prints ideas, posts nothing
+uv run shorts-scout run-once             # one real run
+uv run shorts-scout run                  # keeps running every 3 hours
 ```
+
+You can edit what the AI is told in `config/judge_prompt.md`. See [PRIVACY.md](PRIVACY.md) for
+what is sent where.
 
 Checks: `uv run pytest` and `uv run ruff check .`
 

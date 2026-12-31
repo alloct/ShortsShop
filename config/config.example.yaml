@@ -8,6 +8,59 @@ my_games:
   - Minecraft
   - Fortnite
 
+# Your timezone, used for the daily digest and quiet hours.
+# Names: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+timezone: America/New_York
+
+run_every_hours: 3
+
+# Tells the AI who the ideas are for. The more specific, the better.
+creator:
+  format: Fast gameplay clips with voiceover
+  tone: Friendly and a bit sarcastic
+  turnaround_hours: 24   # how long it takes you to make and post a Short
+  footage_available:
+    - My own Minecraft and Fortnite recordings
+  past_hits: []          # e.g. ["Hidden room in my old world"]
+  past_flops: []
+  avoid:
+    - Drama about other creators
+
+ai:
+  # openrouter, gemini, openai, groq, mistral, deepseek, ollama, lmstudio,
+  # anthropic or custom. The key goes in .env as AI_API_KEY.
+  preset: openrouter
+  # Required. Copy an exact model ID from your service. For free OpenRouter
+  # models that support structured output:
+  # https://openrouter.ai/models?max_price=0&supported_parameters=structured_outputs
+  model: ""
+  # Tried in order if the main model is unavailable.
+  fallback_models: []
+  # YouTube's rules don't clearly say whether its data may be sent to an AI
+  # service. Off: the AI sees only news headlines, and ideas based only on
+  # YouTube videos are skipped. On: it also gets video titles and publish times,
+  # never figures or channel names. See COMPLIANCE.md before turning this on.
+  share_youtube_with_ai: false
+  timeout: 120             # seconds
+  max_output_tokens: 8000  # includes any "thinking" the model does
+  max_requests_per_run: 4  # safety limits, including retries and fallbacks
+  max_requests_per_day: 40
+  # Advanced. Leave these out to use the preset's values.
+  # adapter: openai_compatible   # or anthropic
+  # base_url: https://example.com/v1
+  # extra_headers: {}
+  # extra_body: {}
+
+discord:
+  digest_time: "18:00"     # when the daily digest is posted
+  # High-confidence ideas that go stale within this many hours are posted at once.
+  urgent_within_hours: 48
+  # Nothing is posted during quiet hours. Remove the # signs to use them.
+  # quiet_hours:
+  #   start: "23:00"
+  #   end: "08:00"
+  alert_after_failures: 3  # post one alert after this many failed runs in a row
+
 youtube:
   enabled: true
   # Each query uses one search per run. With the default 3-hour schedule there

@@ -49,5 +49,47 @@
         "url": "https://example.com/demo/news-5"
       }
     ]
+  },
+  "ai_answer": {
+    "ideas": [
+      {
+        "title": "I found the secret room in Blockhaven's sunken city",
+        "is_rumour": false,
+        "hook_line": "There's a room in the new update that isn't on the map.",
+        "hook_visual": "Diving straight at a wall that opens",
+        "beats": [
+          {
+            "start_second": 0,
+            "end_second": 2,
+            "action": "Swim at the wall and pass through it"
+          },
+          {
+            "start_second": 2,
+            "end_second": 10,
+            "action": "Show the way there from the nearest landmark"
+          },
+          {
+            "start_second": 10,
+            "end_second": 20,
+            "action": "Reveal the room and what is inside"
+          },
+          {
+            "start_second": 20,
+            "end_second": 26,
+            "action": "Ask viewers what they think it is for"
+          }
+        ],
+        "footage_needed": [
+          "Your own capture of the route and the room"
+        ],
+        "why_now": "The underwater update just went live and two outlets are covering it.",
+        "relevant_for_hours": 36,
+        "confidence": "high",
+        "confidence_reason": "One of your games, with several sources agreeing.",
+        "candidate_ids": [
+          "c1"
+        ]
+      }
+    ]
   }
 }
