@@ -258,7 +258,7 @@ If you downloaded the ZIP, download the new one and unzip it over the same folde
 In the project folder:
 
 ```
-docker compose down --volumes --rmi local
+docker compose down --volumes --rmi all
 ```
 
 This stops the app and permanently deletes its collected data. Then delete the folder, which holds

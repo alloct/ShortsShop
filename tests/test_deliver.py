@@ -7,7 +7,7 @@ from shorts_scout.config import Config, QuietHours
 from shorts_scout.deliver import deliver, in_quiet_hours, record
 from shorts_scout.discord import DiscordError
 from shorts_scout.models import RunResult, SourceReport
-from shorts_scout.scheduler import run_due, tick
+from shorts_scout.scheduler import Patient, run_due, tick
 from shorts_scout.storage import Storage
 
 # New York is 5 hours behind UTC in winter. The digest is at 18:00 local, so 23:00 UTC.
@@ -147,3 +147,23 @@ def test_schedule_survives_restarts_and_crashes(store):
         tick(store, 3, start + timedelta(minutes=minutes), broken, posts.append)
     assert len(runs) == 2 and len(posts) == 4
     assert run_due(store, 3, start) is True  # the clock went backwards
+
+
+def test_a_dead_webhook_is_tried_less_and_less_often():
+    tries, broken = [], True
+
+    def post(now):
+        tries.append(now)
+        if broken:
+            raise DiscordError("gone")
+
+    patient, start = Patient(post), at(10, 0)
+    for minute in range(24 * 60):
+        patient(start + timedelta(minutes=minute))
+    assert len(tries) < 35
+    assert tries[1] - tries[0] == timedelta(minutes=1)
+    assert tries[-1] - tries[-2] == timedelta(minutes=60)
+    broken = False
+    patient(start + timedelta(days=2))
+    patient(start + timedelta(days=2, minutes=1))
+    assert tries[-1] - tries[-2] == timedelta(minutes=1)  # back to normal
