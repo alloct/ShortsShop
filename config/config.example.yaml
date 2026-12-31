@@ -1,6 +1,11 @@
 # shorts-scout settings. Copy this file to "config.yaml" in the same folder.
 # Secrets (API keys) do NOT go here. They go in ".env".
 
+# Set to true once you agree to the YouTube Terms of Service
+# (https://www.youtube.com/t/terms) and this app's PRIVACY.md. The app won't
+# collect anything until then. The setup wizard asks you and fills this in.
+accepted_terms: false
+
 # The games you make Shorts about. These get a big ranking boost.
 # Names should match an entry in "known_games" below, or be added there
 # if you want nicknames to be recognised too.

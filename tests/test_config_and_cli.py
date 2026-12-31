@@ -89,7 +89,7 @@ def cli_home(tmp_path, monkeypatch):
         "AI_API_KEY=ai-secret-key\nDISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/1/hooksecret\n"
     )
     (home / "config.yaml").write_text(
-        "my_games: [Minecraft]\nai: {model: m}\nyoutube: {enabled: false}\n"
+        "accepted_terms: true\nmy_games: [Minecraft]\nai: {model: m}\nyoutube: {enabled: false}\n"
         "rss: {feeds: [{name: Outlet, url: 'https://news.example/feed'}]}\n"
     )
     monkeypatch.setenv("SHORTS_SCOUT_CONFIG_DIR", str(home))
@@ -141,4 +141,4 @@ def test_full_run_posts_once(cli_home, capsys):
 def test_missing_config_is_explained(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("SHORTS_SCOUT_CONFIG_DIR", str(tmp_path))
     assert main(["run-once", "--dry-run"]) == 2
-    assert "Copy config.example.yaml" in capsys.readouterr().err
+    assert "Run setup first" in capsys.readouterr().err

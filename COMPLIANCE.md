@@ -15,7 +15,7 @@ Sources were read on 30 December 2026.
 | Discord posts | The 30-day limit covers stored data. Posts stay in Discord | Posts include YouTube titles and figures as returned, and stay up | **Accepted by the project owner, not resolved.** Alternatives: post links only, or delete posts after 28 days |
 | Sending data to an AI provider | No clause found that names this. Rules on disclosure and redistribution may apply | Off by default (`share_youtube_with_ai`). If turned on: titles and publish times only, never figures or channel names | **Unclear** |
 | Branding | The [guidelines](https://developers.google.com/youtube/terms/branding-guidelines) ask for a YouTube logo or icon next to YouTube content, linking back to YouTube | Discord text can't hold a clickable logo beside each link, so every YouTube link is labelled "YouTube:" in words | **Unclear.** Words may not be enough |
-| Privacy policy | Users must accept one before using the app | PRIVACY.md is written. Accepting it comes with the setup wizard | Open |
+| Privacy policy | Users must accept one before using the app | Setup asks for agreement to PRIVACY.md and the YouTube terms. The app refuses to run until `accepted_terms` is true | Clear |
 
 ## News feeds
 

@@ -130,6 +130,7 @@ class DiscordSettings(_Section):
 
 
 class Config(_Section):
+    accepted_terms: bool = False
     timezone: str = "UTC"
     run_every_hours: int = Field(3, ge=1, le=24)
     my_games: list[Annotated[str, Field(min_length=1)]] = []
@@ -184,8 +185,8 @@ def data_dir() -> Path:
 def load_config(path: Path) -> Config:
     if not path.exists():
         raise ConfigError(
-            f"I can't find {path}. Copy config.example.yaml to config.yaml in that folder, "
-            "then edit it."
+            f"I can't find {path}. Run setup first, or copy config.example.yaml to config.yaml in "
+            "that folder and edit it."
         )
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}

@@ -37,7 +37,7 @@ class TwitchSource:
 
     def collect(self, ctx: Context) -> Collected:
         try:
-            headers = self._sign_in(ctx)
+            headers = self.sign_in(ctx)
             top = self._get(ctx, "games/top", {"first": 100}, headers)
             return Collected(notes=self._notes(ctx, top, headers))
         except FetchError as exc:
@@ -45,7 +45,7 @@ class TwitchSource:
                 raise SourceError("Twitch rejected its access token.") from None
             raise SourceError(str(exc)) from None
 
-    def _sign_in(self, ctx: Context) -> dict[str, str]:
+    def sign_in(self, ctx: Context) -> dict[str, str]:
         client_id = ctx.secrets.twitch_client_id.get_secret_value()
         form = {
             "client_id": client_id,

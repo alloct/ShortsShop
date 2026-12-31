@@ -15,10 +15,10 @@ by the [Google Privacy Policy](https://policies.google.com/privacy).
 | News headlines, links and dates | The same |
 | Steam player counts for the games you track | The same |
 | Ideas waiting to be posted | Until posted, or until they are out of date |
-| Counts of API requests, failures and run times | Counts are cleared within days. The rest stays until you delete the data folder |
+| Counts of API requests, failures and run times | Counts are cleared within days. The rest stays until you delete the app's data |
 
-Clean-up happens at the start of each run. If you stop using the app, delete the `data` folder,
-because nothing is cleaned up while it is switched off. Your keys are in `config/.env`.
+Clean-up happens at the start of each run. If you stop using the app, delete its data with
+`docker compose down --volumes`, because nothing is cleaned up while it is switched off. Your keys are in `config/.env`.
 
 The app does not sign in to anyone's YouTube account or collect data about its users.
 

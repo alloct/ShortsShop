@@ -1,0 +1,32 @@
+services:
+  shorts-scout:
+    build: .
+    image: shorts-scout
+    restart: unless-stopped
+    # Not root. On Linux, the README explains how to match your own user.
+    user: "${SCOUT_UID:-1000}:${SCOUT_GID:-1000}"
+    volumes:
+      - ./config:/config
+      - data:/data
+    # Lets the app reach Ollama or LM Studio running on this computer.
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    # Safety limits. The app opens no ports and needs no special rights.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    pids_limit: 100
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"
+
+volumes:
+  data:

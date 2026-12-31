@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sqlite3
 import sys
 from collections.abc import Iterator
@@ -29,12 +30,14 @@ from shorts_scout.config import (
 from shorts_scout.deliver import deliver, record
 from shorts_scout.demo import run_demo
 from shorts_scout.discord import Discord, DiscordError, webhook_url
+from shorts_scout.doctor import run_doctor
 from shorts_scout.http import make_client
 from shorts_scout.logs import hide, redact, setup_logging
 from shorts_scout.models import RunResult
 from shorts_scout.pipeline import run_pipeline
 from shorts_scout.report import render
 from shorts_scout.scheduler import run_forever
+from shorts_scout.setup_wizard import Cancelled, Wizard
 from shorts_scout.sources import ALL_SOURCES
 from shorts_scout.sources.base import Context
 from shorts_scout.storage import Storage
@@ -85,11 +88,18 @@ def load_prompt(path: Path) -> str:
 
 
 @contextmanager
-def open_app() -> Iterator[App]:
+def open_app(check_ai: bool = True) -> Iterator[App]:
     config = load_config(config_dir() / "config.yaml")
+    if not config.accepted_terms:
+        raise ConfigError(
+            "Please read PRIVACY.md and the YouTube Terms of Service "
+            "(https://www.youtube.com/t/terms). If you agree, run setup, or set accepted_terms "
+            "to true in config.yaml."
+        )
     secrets = load_secrets(config_dir() / ".env")
     hide(*secrets.values(), *config.ai.extra_headers.values())
-    resolve(config.ai, secrets)  # report AI settings problems before using any quota
+    if check_ai:  # report AI settings problems before using any quota
+        resolve(config.ai, secrets)
     load_prompt(config_dir() / "judge_prompt.md")
     storage = Storage(data_dir() / "shorts-scout.db")
     try:
@@ -100,6 +110,7 @@ def open_app() -> Iterator[App]:
 
 
 def cmd_demo(_: argparse.Namespace) -> int:
+    logging.getLogger().setLevel(logging.ERROR)
     print("DEMO: everything below is made up. No keys or internet used.\n")
     print(render(run_demo()))
     return 0
@@ -125,6 +136,33 @@ def cmd_run_once(args: argparse.Namespace) -> int:
     return 0 if any(r.ok for r in result.reports) and result.ai_ok is not False else 1
 
 
+def cmd_doctor(_: argparse.Namespace) -> int:
+    logging.getLogger().setLevel(logging.ERROR)  # the report already covers it
+    with open_app(check_ai=False) as app:
+        return 1 if run_doctor(app.config, app.secrets, app.storage, app.client) else 0
+
+
+def cmd_setup(_: argparse.Namespace) -> int:
+    logging.getLogger().setLevel(logging.ERROR)
+    if not sys.stdin.isatty():
+        raise ConfigError("Setup asks questions, so run it in a terminal window.")
+    folder = config_dir()
+    if not os.access(folder, os.W_OK):
+        raise ConfigError(
+            f'I can\'t write to {folder}. On Linux, see "Permission denied" in the README.'
+        )
+    storage = Storage(data_dir() / "shorts-scout.db")
+    try:
+        with make_client() as client:
+            Wizard(folder, storage, client).run()
+    except (Cancelled, KeyboardInterrupt, EOFError) as exc:
+        print(f"\n{exc if isinstance(exc, Cancelled) else 'Stopped. Nothing was saved.'}")
+        return 1
+    finally:
+        storage.close()
+    return 0
+
+
 def cmd_run(_: argparse.Namespace) -> int:
     with open_app() as app:
         discord = Discord(webhook_url(app.secrets), app.client)
@@ -142,6 +180,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("-v", "--verbose", action="store_true", help="show more log detail")
     commands = parser.add_subparsers(dest="command", required=True)
+    setup = commands.add_parser("setup", help="answer questions to set everything up")
+    setup.set_defaults(func=cmd_setup)
+    doctor = commands.add_parser("doctor", help="check keys, quota, sources, AI and Discord")
+    doctor.set_defaults(func=cmd_doctor)
     demo = commands.add_parser("demo", help="try it with fake data, no keys needed")
     demo.set_defaults(func=cmd_demo)
     once = commands.add_parser("run-once", help="do one run now")
