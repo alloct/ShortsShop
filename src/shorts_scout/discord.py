@@ -47,9 +47,18 @@ def plain(text: str) -> str:
     return text.replace("://", r":\/\/")  # reads the same, but isn't clickable
 
 
+# Discord shows backslashes inside link text, so lookalikes are used there instead.
+_LINK_TEXT = str.maketrans("[]\\*_~`|<>", "()/∗_∼'│‹›")
+
+
+def link_text(text: str) -> str:
+    """Like plain(), for the words of a link."""
+    return text.translate(_LINK_TEXT).replace("://", "∶//")
+
+
 def _source_line(item: Item) -> str:
     url = item.url.replace("(", "%28").replace(")", "%29")
-    line = f"• {plain(item.publisher)}: [{plain(clip(item.title, 100))}]({url})"
+    line = f"• {plain(item.publisher)}: [{link_text(clip(item.title, 100))}]({url})"
     if item.youtube:
         info = item.youtube
         parts = [f"by {plain(clip(info.channel, 50))}"]
@@ -86,6 +95,7 @@ def build_embed(ready: ReadyIdea) -> dict[str, Any]:
     footage = (
         "\n".join(f"• {plain(clip(f, 150))}" for f in idea.footage_needed) or "Nothing special"
     )
+    checks = "\n".join(f"• {plain(clip(c, 150))}" for c in idea.to_check)
     stamp = int(ready.created_at.timestamp())
     fields = [
         (
@@ -95,6 +105,7 @@ def build_embed(ready: ReadyIdea) -> dict[str, Any]:
         ),
         ("Outline", outline, 1000),
         ("Footage needed", footage, 500),
+        *([("Check first", checks, 500)] if checks else []),
         ("Why now", plain(idea.why_now), 600),
         ("Stays relevant for", duration(idea.relevant_for_hours), 50),
         ("Confidence", f"{idea.confidence.title()}: {plain(idea.confidence_reason)}", 400),

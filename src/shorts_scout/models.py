@@ -117,15 +117,14 @@ class Idea(BaseModel):
     relevant_for_hours: int = Field(description="Whole hours from now until this feels old")
     confidence: Literal["low", "medium", "high"]
     confidence_reason: AIText = Field(description="One short sentence")
-    candidate_ids: list[str] = Field(description="IDs of the candidates this idea is based on")
+    to_check: list[AIText] = Field([], description="Unproven claims to verify before filming")
+    source_ids: list[str] = Field([], description="IDs of only the items this idea is about")
 
     @model_validator(mode="after")
     def _rules(self) -> Idea:
         for name in ("title", "hook_line", "hook_visual", "why_now", "confidence_reason"):
             if not getattr(self, name):
                 raise ValueError(f"{name} is empty")
-        if not self.candidate_ids:
-            raise ValueError("candidate_ids is empty")
         if not 1 <= self.relevant_for_hours <= 720:
             raise ValueError("relevant_for_hours must be between 1 and 720")
         previous = 0

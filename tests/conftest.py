@@ -115,7 +115,8 @@ def idea_data(**changes):
         "relevant_for_hours": 48,
         "confidence": "medium",
         "confidence_reason": "Fits the channel.",
-        "candidate_ids": ["c1"],
+        "to_check": [],
+        "source_ids": ["c1.1"],
     } | changes
 
 

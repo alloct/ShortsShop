@@ -46,6 +46,7 @@ def test_huge_ideas_fit_the_limits():
             why_now=big,
             confidence_reason=big,
             footage_needed=[big] * 30,
+            to_check=[big] * 30,
             beats=beats,
             is_rumour=True,
         )
@@ -135,3 +136,13 @@ def test_only_discord_webhooks_are_accepted(bad):
 
 def test_embed_time_is_the_run_time():
     assert build_embed(ready())["timestamp"] == NOW.isoformat()
+
+
+def test_link_text_has_no_visible_backslashes_and_cannot_break_the_link():
+    title = r"Heist Guide \ (Pro Stealth) | GTA #shorts ](https://evil.example) **x** `y"
+    embed = build_embed(ready([news(title)], to_check=["Is it real?"]))
+    fields = {f["name"]: f["value"] for f in embed["fields"]}
+    assert "\\" not in fields["Sources"] and "://evil" not in fields["Sources"]
+    assert fields["Sources"].count("](") == 1
+    assert "(Pro Stealth) │ GTA #shorts" in fields["Sources"]
+    assert fields["Check first"] == "• Is it real?"

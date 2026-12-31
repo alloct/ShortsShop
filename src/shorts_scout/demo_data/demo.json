@@ -94,8 +94,12 @@
         "relevant_for_hours": 36,
         "confidence": "high",
         "confidence_reason": "One of your games, with several sources agreeing.",
-        "candidate_ids": [
-          "c1"
+        "to_check": [
+          "Is the room in the public version of the update?"
+        ],
+        "source_ids": [
+          "c1.2",
+          "c1.3"
         ]
       }
     ]

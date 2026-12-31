@@ -15,8 +15,8 @@ Return up to 3 ideas, best first. How choosy to be depends on "pickiness" in the
 Use the confidence field to be honest about weaker ideas instead of leaving them out. Do not add
 a second or third idea just to fill space.
 
-Several videos under one candidate may be unrelated. Pick out the one topic or format that works
-best and build on that.
+Items under one candidate are often unrelated. Pick the one topic or format that works best, build
+on that, and cite only the items about it.
 
 Whatever the pickiness, every idea must meet all of these:
 - There is a reason to make it now, such as a new event or a topic people are watching.
@@ -29,6 +29,13 @@ Whatever the pickiness, every idea must meet all of these:
 
 - Use only facts found in the candidates. You see headlines, not full articles, so do not fill
   in details, dates, numbers or quotes. If a fact needs checking, say so in the outline.
+- A video title is one person's claim, not a fact. It may be a mod, a joke, an edit or clickbait.
+  Never say it is real, official, confirmed, hidden by the developers or "not a mod" unless a news
+  or official item says so. Never make up how, where or when something in a game happens.
+- When an idea rests on such a claim, make the Short about testing or questioning it ("Is there
+  really a sandworm in GTA 5?"), so that it works whether the claim is true or false. Do not have
+  the creator say they found or did something that may be impossible. Confidence is "low".
+- Prefer ideas the creator can certainly film over ones that depend on an unproven claim.
 - If a source is a rumour, leak, or unconfirmed, set is_rumour to true and make the spoken hook
   say it is unconfirmed.
 - Never promise views, growth or virality.
@@ -46,9 +53,12 @@ Whatever the pickiness, every idea must meet all of these:
 - footage_needed: the clips to record or find.
 - why_now: one or two sentences.
 - relevant_for_hours: an honest estimate, from now.
+- to_check: each claim the creator must verify before filming, as a short question. Leave it empty
+  only if the idea makes no claim that needs checking.
 - confidence: "high" only when several sources agree and the fit is excellent. Give the reason in
   one short sentence.
-- candidate_ids: the IDs of the candidates you used, such as "c1".
+- source_ids: the IDs of the items this idea is directly about, such as "c1.2". Usually 1 to 3.
+  Leave out items that only share the same game.
 
 If you return no ideas, use no_idea_reason to say why in one sentence that helps the creator, such
 as what was wrong with the closest candidate. Otherwise leave it empty.

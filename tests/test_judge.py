@@ -38,8 +38,17 @@ def test_youtube_data_stays_home_by_default(make_ctx, make_ai):
     fake = FakeAI(chat({"ideas": [idea_data()]}))
     out = run(make_ctx, make_ai, fake, [news("Minecraft update"), video(title="PRIVATE TITLE")])
     assert b"PRIVATE TITLE" not in fake.requests[0].content
-    # The finished post can still link the video.
-    assert {i.source for i in out.ideas[0].items} == {"rss", "youtube"}
+    assert {i.source for i in out.ideas[0].items} == {"rss"}
+
+
+def test_only_the_items_an_idea_is_about_are_linked(make_ctx, make_ai):
+    fake = FakeAI(chat({"ideas": [idea_data(source_ids=["c1.2"])]}))
+    items = [
+        news("Minecraft update"),
+        news("Minecraft mob vote"),
+    ]
+    out = run(make_ctx, make_ai, fake, items)
+    assert [i.title for i in out.ideas[0].items] == ["Minecraft mob vote"]
 
 
 def test_youtube_only_finds_skip_the_ai_by_default(make_ctx, make_ai):
@@ -72,8 +81,9 @@ def test_injected_title_is_data_and_cannot_add_links_or_sources(make_ctx, make_a
     assert [i.url for i in ready.items] == ["https://example.com/story"]
 
 
-def test_unknown_candidate_ids_are_rejected(make_ctx, make_ai):
-    bad = chat({"ideas": [idea_data(candidate_ids=["c9"])]})
+@pytest.mark.parametrize("ids", [[], ["c1"], ["c1.9"]])
+def test_missing_or_unknown_source_ids_are_rejected(make_ctx, make_ai, ids):
+    bad = chat({"ideas": [idea_data(source_ids=ids)]})
     out = run(make_ctx, make_ai, FakeAI(bad, bad), [news("Minecraft update")])
     assert out.ideas == [] and out.ai_ok is False
 
@@ -98,7 +108,6 @@ def test_the_ai_is_told_how_picky_to_be(make_ctx, make_ai):
     "change",
     [
         {"title": " "},
-        {"candidate_ids": []},
         {"relevant_for_hours": 0},
         {"confidence": "certain"},
         {"beats": []},

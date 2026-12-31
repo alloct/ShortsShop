@@ -26,9 +26,14 @@ def shareable(candidates: list[Candidate], config: Config) -> list[Candidate]:
     return [c for c in trimmed if c.items]
 
 
-def _describe(item: Item) -> dict[str, str]:
+def _item_ids(candidates: list[Candidate]) -> dict[str, Item]:
+    return {f"{c.id}.{n}": i for c in candidates for n, i in enumerate(c.items, 1)}
+
+
+def _describe(item_id: str, item: Item) -> dict[str, str]:
     # YouTube figures and channel names are never sent.
     return {
+        "id": item_id,
         "source": item.publisher,
         "kind": item.kind.value,
         "title": item.title,
@@ -42,7 +47,7 @@ def build_message(ctx: Context, candidates: list[Candidate]) -> str:
         "now": ctx.now.isoformat(timespec="minutes"),
         "creator": {"games": config.my_games} | config.creator.model_dump(),
         "candidates": [
-            {"id": c.id, "game": c.game, "items": [_describe(i) for i in c.items]}
+            {"game": c.game, "items": [_describe(*pair) for pair in _item_ids([c]).items()]}
             for c in candidates
         ],
     }
@@ -61,12 +66,12 @@ def judge(ctx: Context, result: RunResult) -> RunResult:
         )
         return result.model_copy(update={"ai_note": note})
 
-    sent_ids = {c.id for c in candidates}
+    sent = _item_ids(candidates)
 
     def known_ids_only(verdict: Verdict) -> None:
         for idea in verdict.ideas:
-            if not set(idea.candidate_ids) <= sent_ids:
-                raise ValueError("unknown candidate id")
+            if not idea.source_ids or not set(idea.source_ids) <= sent.keys():
+                raise ValueError('source_ids must list item IDs you were given, such as "c1.2"')
 
     try:
         answer = ctx.ai.ask(
@@ -78,14 +83,13 @@ def judge(ctx: Context, result: RunResult) -> RunResult:
         ok = None if isinstance(exc, CapReached) and exc.daily else False
         return result.model_copy(update={"ai_note": str(exc), "ai_ok": ok})
 
-    # Links come from the original candidates, including YouTube ones the AI wasn't shown.
-    by_id = {c.id: c for c in result.candidates}
+    # Links come from our own items. The AI only says which ones it used.
     ideas, too_late = [], 0
     for idea in answer.value.ideas:
         if idea.relevant_for_hours < ctx.config.creator.turnaround_hours:
             too_late += 1
             continue
-        items = {i.key: i for cid in idea.candidate_ids for i in by_id[cid].items}
+        items = {sent[source_id].key: sent[source_id] for source_id in idea.source_ids}
         ideas.append(
             ReadyIdea(idea=idea, items=list(items.values()), model=answer.model, created_at=ctx.now)
         )
