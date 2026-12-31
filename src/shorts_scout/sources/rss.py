@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 import feedparser
 from pydantic import ValidationError
 
-from shorts_scout.config import Config, Feed
+from shorts_scout.config import Feed
 from shorts_scout.http import FetchError, fetch
 from shorts_scout.models import Item
 from shorts_scout.sources.base import Collected, Context, SourceError
@@ -19,8 +19,8 @@ from shorts_scout.sources.base import Collected, Context, SourceError
 class RssSource:
     name = "rss"
 
-    def enabled(self, config: Config) -> bool:
-        return config.rss.enabled and bool(config.rss.feeds)
+    def enabled(self, ctx: Context) -> bool:
+        return ctx.config.rss.enabled and bool(ctx.config.rss.feeds)
 
     def collect(self, ctx: Context) -> Collected:
         result = Collected()

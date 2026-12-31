@@ -13,7 +13,13 @@ from shorts_scout.storage import Storage
 
 log = logging.getLogger(__name__)
 
-NAMES = {"youtube": "YouTube", "rss": "News feeds", "ai": "The AI"}
+NAMES = {
+    "youtube": "YouTube",
+    "rss": "News feeds",
+    "steam": "Steam",
+    "twitch": "Twitch",
+    "ai": "The AI",
+}
 
 
 def is_urgent(ready: ReadyIdea, config: Config) -> bool:

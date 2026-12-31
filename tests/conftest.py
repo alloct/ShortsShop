@@ -20,7 +20,14 @@ KEY = "test-youtube-key-123"
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch):
     """No real keys, no real waiting."""
-    for name in ("YOUTUBE_API_KEY", "AI_API_KEY", "DISCORD_WEBHOOK_URL", "SHORTS_SCOUT_IN_DOCKER"):
+    for name in (
+        "YOUTUBE_API_KEY",
+        "AI_API_KEY",
+        "DISCORD_WEBHOOK_URL",
+        "SHORTS_SCOUT_IN_DOCKER",
+        "TWITCH_CLIENT_ID",
+        "TWITCH_CLIENT_SECRET",
+    ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr("time.sleep", lambda _: None)
     monkeypatch.setattr(logs, "_known", set())
@@ -30,7 +37,7 @@ def isolated(monkeypatch):
 def make_ctx(tmp_path):
     opened = []
 
-    def build(handler=None, config=None, now=NOW, key=KEY):
+    def build(handler=None, config=None, now=NOW, key=KEY, **secrets):
         def refuse(request):
             raise AssertionError(f"unexpected network call to {request.url.host}")
 
@@ -38,7 +45,11 @@ def make_ctx(tmp_path):
         client = make_client(httpx.MockTransport(handler or refuse))
         opened.extend([storage, client])
         return Context(
-            Config.model_validate(config or {}), Secrets(youtube_api_key=key), storage, client, now
+            Config.model_validate(config or {}),
+            Secrets(youtube_api_key=key, **secrets),
+            storage,
+            client,
+            now,
         )
 
     yield build
@@ -61,6 +72,7 @@ def video(video_id="v1", title="Minecraft trick", views="1000"):
     return Item(
         key=f"youtube:{video_id}",
         source="youtube",
+        kind="video title",
         publisher="YouTube",
         title=title,
         url=f"https://www.youtube.com/watch?v={video_id}",

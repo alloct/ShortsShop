@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS ideas (
     urgent INTEGER NOT NULL,
     data TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS steam_players (
+    appid INTEGER NOT NULL,
+    at REAL NOT NULL,
+    players INTEGER NOT NULL,
+    PRIMARY KEY (appid, at)
+);
 CREATE TABLE IF NOT EXISTS ai_levels (
     model TEXT PRIMARY KEY,
     level TEXT NOT NULL,
@@ -116,10 +122,22 @@ class Storage:
             removed = self.db.execute("DELETE FROM items WHERE fetched_at < ?", (cutoff,)).rowcount
             self.db.execute("DELETE FROM sent_items WHERE sent_at < ?", (cutoff,))
             self.db.execute("DELETE FROM ideas WHERE created_at < ?", (cutoff,))
+            self.db.execute("DELETE FROM steam_players WHERE at < ?", (cutoff,))
             self.db.execute(
                 "DELETE FROM quota WHERE day < ?", (pacific_day(now - timedelta(days=7)),)
             )
         return removed
+
+    def save_players(self, appid: int, players: int, now: datetime) -> None:
+        with self.db:
+            self.db.execute(
+                "INSERT OR REPLACE INTO steam_players VALUES (?, ?, ?)",
+                (appid, now.timestamp(), players),
+            )
+
+    def player_history(self, appid: int) -> list[tuple[datetime, int]]:
+        rows = self.db.execute("SELECT at, players FROM steam_players WHERE appid = ?", (appid,))
+        return [(datetime.fromtimestamp(at, UTC), players) for at, players in rows]
 
     # Ideas waiting to be posted. Each is deleted once it has been sent.
 

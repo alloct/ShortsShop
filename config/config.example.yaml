@@ -92,45 +92,92 @@ rss:
     - name: GamingOnLinux
       url: https://www.gamingonlinux.com/article_rss.php
 
+steam:
+  enabled: true            # no key needed
+  news: true               # official announcements from the game's developers
+  news_max_age_hours: 48
+  # A game is flagged when it has far more players than it usually does at this
+  # time of day. Nothing is flagged until there are enough days of history.
+  spike:
+    min_rise_percent: 50   # at least this far above usual
+    min_extra_players: 1000
+    min_history_days: 5
+
+twitch:
+  # Optional. Twitch's rules restrict storing and sharing its data, so it only
+  # nudges the ranking and shows in your terminal during run-once. It is never
+  # saved, sent to the AI or posted. Needs credentials in .env.
+  enabled: false
+
 detect:
   max_candidates: 12     # most ideas to consider per run (1 to 12)
-  # Points: 3 if it is one of your games, 2 for each extra independent source
-  # (up to 4), 1 if there is news from the last 12 hours. Raise this to be pickier.
+  # Points: 3 if it is one of your games, 3 for an unusual rise in Steam players,
+  # 2 for each extra independent source (up to 4), 1 for news from the last 12
+  # hours, 1 if it is busy on Twitch. Raise this to be pickier.
   min_score: 2
   repeat_after_days: 7   # do not bring back a story you were sent this recently
 
 # YouTube data must be deleted within 30 days, so this cannot go above 29.
 retention_days: 28
 
-# Games to recognise in headlines and video titles.
+# Games to recognise in headlines and video titles. Those with a steam_appid
+# are also tracked on Steam. The number is in the game's store page address:
+# store.steampowered.com/app/NUMBER
 known_games:
   - {name: Minecraft}
   - {name: Fortnite}
   - {name: Roblox}
-  - {name: Grand Theft Auto, aliases: [GTA, GTA 5, GTA V, GTA 6, GTA VI, GTA Online]}
-  - {name: Call of Duty, aliases: [Warzone, Black Ops]}
-  - {name: Counter-Strike 2, aliases: [CS2, Counter-Strike, Counter Strike]}
+  - {name: Grand Theft Auto, steam_appid: 3240220, steam_name: "Grand Theft Auto V",
+     aliases: [GTA, GTA 5, GTA V, GTA 6, GTA VI, GTA Online]}
+  - {name: Call of Duty, steam_appid: 1938090,
+     aliases: [Warzone, Black Ops]}
+  - {name: Counter-Strike 2, steam_appid: 730,
+     aliases: [CS2, Counter-Strike, Counter Strike]}
   - {name: Valorant}
   - {name: League of Legends}
-  - {name: Dota 2}
-  - {name: Apex Legends}
-  - {name: Overwatch, aliases: [Overwatch 2]}
-  - {name: Marvel Rivals}
-  - {name: Elden Ring, aliases: [Nightreign]}
-  - {name: Helldivers 2, aliases: [Helldivers]}
-  - {name: Palworld}
-  - {name: Hollow Knight, aliases: [Silksong]}
+  - {name: Dota 2, steam_appid: 570}
+  - {name: Apex Legends, steam_appid: 1172470}
+  - {name: Overwatch, steam_appid: 2357570,
+     aliases: [Overwatch 2]}
+  - {name: Marvel Rivals, steam_appid: 2767030}
+  - {name: Elden Ring, steam_appid: 1245620,
+     aliases: [Nightreign]}
+  - {name: Helldivers 2, steam_appid: 553850,
+     aliases: [Helldivers]}
+  - {name: Palworld, steam_appid: 1623730}
+  - {name: Hollow Knight, steam_appid: 1030300, steam_name: "Hollow Knight: Silksong",
+     aliases: [Silksong]}
   - {name: Pokemon, aliases: [Pokémon]}
   - {name: The Legend of Zelda, aliases: [Zelda, Ocarina of Time, Tears of the Kingdom]}
   - {name: Mario Kart}
   - {name: Genshin Impact}
   - {name: World of Warcraft, aliases: [WoW]}
-  - {name: Final Fantasy XIV, aliases: [FFXIV, FF14]}
-  - {name: Monster Hunter}
+  - {name: Final Fantasy XIV, steam_appid: 39210,
+     aliases: [FFXIV, FF14]}
+  - {name: Monster Hunter, steam_appid: 2246340, steam_name: "Monster Hunter Wilds"}
   - {name: Resident Evil}
-  - {name: Cyberpunk 2077, aliases: [Cyberpunk]}
-  - {name: Baldur's Gate 3, aliases: [BG3, Baldur’s Gate 3]}
-  - {name: Stardew Valley}
-  - {name: Terraria}
+  - {name: Cyberpunk 2077, steam_appid: 1091500,
+     aliases: [Cyberpunk]}
+  - {name: Baldur's Gate 3, steam_appid: 1086940,
+     aliases: [BG3, Baldur’s Gate 3]}
+  - {name: Stardew Valley, steam_appid: 413150}
+  - {name: Terraria, steam_appid: 105600}
   - {name: Rocket League}
-  - {name: Dead by Daylight, aliases: [DBD]}
+  - {name: Dead by Daylight, steam_appid: 381210,
+     aliases: [DBD]}
+  - {name: PUBG, steam_appid: 578080}
+  - {name: Rust, steam_appid: 252490}
+  - {name: Team Fortress 2, steam_appid: 440, aliases: [TF2]}
+  - {name: Warframe, steam_appid: 230410}
+  - {name: Destiny 2, steam_appid: 1085660}
+  - {name: Path of Exile 2, steam_appid: 2694490, aliases: [PoE 2]}
+  - {name: No Man's Sky, steam_appid: 275850, aliases: [No Man’s Sky]}
+  - {name: Lethal Company, steam_appid: 1966720}
+  - {name: Balatro, steam_appid: 2379780}
+  - {name: R.E.P.O., steam_appid: 3241660}
+  - {name: Schedule I, steam_appid: 3164500}
+  - {name: Phasmophobia, steam_appid: 739630}
+  - {name: Among Us, steam_appid: 945360}
+  - {name: Sea of Thieves, steam_appid: 1172620}
+  - {name: Rainbow Six Siege, steam_appid: 359550}
+  - {name: War Thunder, steam_appid: 236390}

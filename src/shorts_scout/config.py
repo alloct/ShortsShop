@@ -49,6 +49,23 @@ class RssSettings(_Section):
     feeds: list[Feed] = []
 
 
+class SpikeSettings(_Section):
+    min_rise_percent: int = Field(50, ge=10)
+    min_extra_players: int = Field(1000, ge=1)
+    min_history_days: int = Field(5, ge=3, le=21)
+
+
+class SteamSettings(_Section):
+    enabled: bool = True
+    news: bool = True
+    news_max_age_hours: int = Field(48, ge=1, le=168)
+    spike: SpikeSettings = SpikeSettings()
+
+
+class TwitchSettings(_Section):
+    enabled: bool = False
+
+
 class DetectSettings(_Section):
     max_candidates: int = Field(12, ge=1, le=12)
     min_score: int = Field(2, ge=0)
@@ -58,6 +75,8 @@ class DetectSettings(_Section):
 class Game(_Section):
     name: str = Field(min_length=1)
     aliases: list[Annotated[str, Field(min_length=1)]] = []
+    steam_appid: int | None = Field(None, ge=1)
+    steam_name: str | None = None  # if the Steam game is only one of a series
 
 
 class CreatorSettings(_Section):
@@ -116,6 +135,8 @@ class Config(_Section):
     my_games: list[Annotated[str, Field(min_length=1)]] = []
     youtube: YouTubeSettings = YouTubeSettings()
     rss: RssSettings = RssSettings()
+    steam: SteamSettings = SteamSettings()
+    twitch: TwitchSettings = TwitchSettings()
     detect: DetectSettings = DetectSettings()
     creator: CreatorSettings = CreatorSettings()
     ai: AISettings = AISettings()
@@ -145,6 +166,8 @@ class Secrets(BaseModel):
     youtube_api_key: SecretStr | None = None
     ai_api_key: SecretStr | None = None
     discord_webhook_url: SecretStr | None = None
+    twitch_client_id: SecretStr | None = None
+    twitch_client_secret: SecretStr | None = None
 
     def values(self) -> list[str]:
         return [v.get_secret_value() for v in self.__dict__.values() if v]

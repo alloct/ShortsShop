@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_validator
@@ -26,6 +27,13 @@ def _http_url(value: str) -> str:
 CleanText = Annotated[str, AfterValidator(clean_text), Field(min_length=1)]
 
 
+class Kind(StrEnum):
+    HEADLINE = "headline"
+    OFFICIAL = "official game news"
+    PLAYERS = "player count"
+    VIDEO = "video title"
+
+
 class YouTubeInfo(BaseModel):
     """Figures are kept as the exact strings YouTube returned. Never compute with them."""
 
@@ -40,11 +48,29 @@ class Item(BaseModel):
 
     key: str  # stable and unique, e.g. "youtube:VIDEO_ID"
     source: str  # plugin name
+    kind: Kind = Kind.HEADLINE
+    game: str | None = None  # set when the source knows it, else found from the title
     publisher: CleanText  # who said it; used to judge independence
     title: CleanText
     url: Annotated[str, AfterValidator(_http_url)]
     published_at: AwareDatetime
     youtube: YouTubeInfo | None = None
+
+    @property
+    def is_story(self) -> bool:
+        return self.kind in (Kind.HEADLINE, Kind.OFFICIAL)
+
+
+class LocalNote(BaseModel):
+    """Something about a game that may only be used on this computer.
+
+    Notes can nudge the ranking and appear in the terminal. They are never saved, sent to the AI
+    or posted.
+    """
+
+    game: str
+    lines: list[str]
+    boost: int = 0
 
 
 class Candidate(BaseModel):
@@ -56,6 +82,7 @@ class Candidate(BaseModel):
     score: int
     reasons: list[str]
     items: list[Item]
+    local_notes: list[str] = []
 
 
 _LINK = re.compile(

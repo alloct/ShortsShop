@@ -30,7 +30,7 @@ def _describe(item: Item) -> dict[str, str]:
     # YouTube figures and channel names are never sent.
     return {
         "source": item.publisher,
-        "kind": "video title" if item.source == "youtube" else "headline",
+        "kind": item.kind.value,
         "title": item.title,
         "published": item.published_at.isoformat(timespec="minutes"),
     }

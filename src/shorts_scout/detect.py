@@ -7,10 +7,11 @@ never affect a score.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 
 from shorts_scout.config import Config, Game
-from shorts_scout.models import Candidate, Item
+from shorts_scout.models import Candidate, Item, Kind, LocalNote
 
 SAME_STORY = 0.5  # share of words two headlines must have in common
 FRESH = timedelta(hours=12)
@@ -56,18 +57,28 @@ class GameMatcher:
         return next((g for g in found if g in self.mine), found[0] if found else None)
 
 
-def deduplicate(items: list[Item], sent: dict[str, str]) -> list[Item]:
+def deduplicate(items: list[Item], sent: dict[str, str], matcher: GameMatcher) -> list[Item]:
     """Drop repeats within this run and anything already sent recently."""
-    sent_stories = [words(title) for key, title in sent.items() if not key.startswith("youtube:")]
+    not_stories = ("youtube:", "steam:players:")
+    sent_stories = [
+        (matcher.find(title), words(title))
+        for key, title in sent.items()
+        if not key.startswith(not_stories)
+    ]
     seen_keys = set(sent)
     seen_titles: set[tuple[str, str]] = set()
     kept = []
     for item in items:
         same_title = (item.publisher, item.title.lower())
-        if item.key in seen_keys or (item.source != "youtube" and same_title in seen_titles):
+        if item.key in seen_keys or (item.is_story and same_title in seen_titles):
             continue
         # Another outlet covering a story that was already sent is still a repeat.
-        if item.source != "youtube" and any(similar(words(item.title), s) for s in sent_stories):
+        # The game must match too: "Rust: winter sale" isn't a repeat of "Palworld: winter sale".
+        game = item.game or matcher.find(item.title)
+        if item.is_story and any(
+            game == sent_game and similar(words(item.title), story)
+            for sent_game, story in sent_stories
+        ):
             continue
         seen_keys.add(item.key)
         seen_titles.add(same_title)
@@ -79,7 +90,7 @@ def group(items: list[Item], matcher: GameMatcher) -> list[tuple[str | None, lis
     by_game: dict[str, list[Item]] = {}
     stories: list[tuple[frozenset[str], list[Item]]] = []
     for item in items:
-        game = matcher.find(item.title)
+        game = item.game or matcher.find(item.title)
         if game:
             by_game.setdefault(game, []).append(item)
         elif item.source == "youtube":
@@ -95,11 +106,16 @@ def group(items: list[Item], matcher: GameMatcher) -> list[tuple[str | None, lis
 
 
 def pick_items(items: list[Item]) -> list[Item]:
-    """Newest news first, keeping one item from every publisher before adding seconds."""
-    news = sorted(
-        (i for i in items if i.source != "youtube"), key=lambda i: i.published_at, reverse=True
+    """Player counts, then newest news, then videos.
+
+    One item from every publisher comes before a second from any of them.
+    """
+    news = sorted((i for i in items if i.is_story), key=lambda i: i.published_at, reverse=True)
+    ordered = (
+        [i for i in items if i.kind is Kind.PLAYERS]
+        + news
+        + [i for i in items if i.kind is Kind.VIDEO]
     )
-    ordered = news + [i for i in items if i.source == "youtube"]
     firsts, extras, publishers = [], [], set()
     for item in ordered:
         (extras if item.publisher in publishers else firsts).append(item)
@@ -108,11 +124,16 @@ def pick_items(items: list[Item]) -> list[Item]:
 
 
 def find_candidates(
-    items: list[Item], sent: dict[str, str], config: Config, now: datetime
+    items: list[Item],
+    sent: dict[str, str],
+    config: Config,
+    now: datetime,
+    notes: Sequence[LocalNote] = (),
 ) -> list[Candidate]:
     matcher = GameMatcher(config)
+    notes_by_game = {n.game: n for n in notes}
     ranked = []
-    for game, members in group(deduplicate(items, sent), matcher):
+    for game, members in group(deduplicate(items, sent, matcher), matcher):
         score, reasons = 0, []
         if game in matcher.mine:
             score += 3
@@ -121,7 +142,14 @@ def find_candidates(
         if len(publishers) > 1:
             score += min(2 * (len(publishers) - 1), 4)
             reasons.append(f"{len(publishers)} independent sources: {', '.join(publishers)}")
-        news_dates = [i.published_at for i in members if i.source != "youtube"]
+        if any(i.kind is Kind.PLAYERS for i in members):
+            score += 3
+            reasons.append("unusual rise in Steam players")
+        note = notes_by_game.get(game)
+        if note and note.boost:
+            score += note.boost
+            reasons.append("busy on Twitch")
+        news_dates = [i.published_at for i in members if i.is_story]
         newest = max(news_dates, default=None)
         if newest and now - newest <= FRESH:
             score += 1
@@ -131,11 +159,19 @@ def find_candidates(
         chosen = pick_items(members)
         label = game or chosen[0].title
         order = (-score, -(newest.timestamp() if newest else 0), label)
-        ranked.append((order, game, label, score, reasons, chosen))
+        ranked.append((order, game, label, score, reasons, chosen, note.lines if note else []))
     ranked.sort(key=lambda r: r[0])
     return [
-        Candidate(id=f"c{n}", label=label, game=game, score=score, reasons=reasons, items=chosen)
-        for n, (_, game, label, score, reasons, chosen) in enumerate(
+        Candidate(
+            id=f"c{n}",
+            label=label,
+            game=game,
+            score=score,
+            reasons=reasons,
+            items=chosen,
+            local_notes=local,
+        )
+        for n, (_, game, label, score, reasons, chosen, local) in enumerate(
             ranked[: config.detect.max_candidates], start=1
         )
     ]

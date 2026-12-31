@@ -61,22 +61,27 @@ def fetch(
     label: str,
     params: Mapping[str, str | int] | None = None,
     headers: Mapping[str, str] | None = None,
+    form: Mapping[str, str] | None = None,
     attempts: int = 3,
     before_attempt: Callable[[], None] | None = None,
     sleep: Callable[[float], None] | None = None,
 ) -> bytes:
-    """GET a URL. `before_attempt` runs before every try, so quotas count retries too."""
+    """GET a URL, or POST if `form` is given.
+
+    `before_attempt` runs before every try, so quotas count retries too.
+    """
     for attempt in range(1, attempts + 1):
         if before_attempt:
             before_attempt()
         wait = 2.0**attempt
         try:
             with client.stream(
-                "GET",
+                "GET" if form is None else "POST",
                 url,
                 params=params,
                 headers=headers,
-                follow_redirects=headers is None,  # never carry a key to another address
+                data=form,
+                follow_redirects=headers is None and form is None,  # keep keys at one address
             ) as response:
                 body = bytearray()
                 for chunk in response.iter_bytes():

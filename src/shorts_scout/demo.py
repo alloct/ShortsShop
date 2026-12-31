@@ -21,7 +21,7 @@ class DemoSource:
         self.name = name
         self._raw = raw_items
 
-    def enabled(self, config: Config) -> bool:
+    def enabled(self, ctx: Context) -> bool:
         return True
 
     def collect(self, ctx: Context) -> Collected:

@@ -42,14 +42,29 @@ could not be fully confirmed:
 | Kotaku | Terms ban automated systems |
 | PC Gamer, GamesRadar, GameSpot, Destructoid, Siliconera | Terms could not be read |
 
-## Twitch (not built yet)
+## Twitch
 
 The [developer agreement](https://legal.twitch.com/legal/developer-agreement/) limits caching to
 24 hours and bans sharing Twitch data, or insights from it, with third parties without written
-permission. Plan: off by default, deleted after 24 hours, used only for local ranking, and never
-sent to an AI provider or Discord.
+permission.
 
-## Steam (not built yet)
+- Off by default, and skipped if there are no credentials.
+- Nothing is saved, so there is no Twitch history and no Twitch spike detection.
+- Figures and clips appear only in the terminal, during `run-once`. A test checks that they never
+  reach the database, the AI request, the Discord message or the logs.
+- **Unclear:** a game in Twitch's top 20 gets 1 extra ranking point. That can affect which stories
+  are chosen, and so could be seen as an "insight" that is indirectly shared. To avoid the question
+  entirely, leave Twitch off.
 
-The "most played" endpoint isn't in Valve's documentation, so the plan uses the documented
-player-count endpoint with an editable list of games. Limit: 100,000 calls a day.
+## Steam
+
+[Terms](https://steamcommunity.com/dev/apiterms) allow distributing Steam data to end users, up to
+100,000 calls a day. The default list uses about 550 a day.
+
+- The "most played" endpoint isn't in Valve's documentation, so it isn't used. The app checks an
+  editable list of games with the documented player-count endpoint. A surprise hit that isn't on
+  the list is only noticed through news or YouTube.
+- Valve's docs now show a partner address for the player-count endpoint. The public address
+  (`api.steampowered.com`) still lists and answers it without a key, so that is what the app uses.
+- Player counts and official headlines go to the AI and to Discord. No Steam user data is
+  collected.

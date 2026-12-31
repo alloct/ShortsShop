@@ -10,7 +10,7 @@ import httpx
 
 from shorts_scout.ai.client import AIClient
 from shorts_scout.config import Config, Secrets
-from shorts_scout.models import Item
+from shorts_scout.models import Item, LocalNote
 from shorts_scout.storage import Storage
 
 
@@ -32,13 +32,14 @@ class Context:
 @dataclass
 class Collected:
     items: list[Item] = field(default_factory=list)
+    notes: list[LocalNote] = field(default_factory=list)
     messages: list[str] = field(default_factory=list)  # partial problems worth showing
 
 
 class Source(Protocol):
     name: str
 
-    def enabled(self, config: Config) -> bool: ...
+    def enabled(self, ctx: Context) -> bool: ...
 
     def collect(self, ctx: Context) -> Collected:
         """Return items, or raise. The pipeline catches errors, so a failure stays contained."""

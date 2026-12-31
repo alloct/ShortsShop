@@ -17,7 +17,7 @@ class Fake:
     def __init__(self, name, result):
         self.name, self.result = name, result
 
-    def enabled(self, config):
+    def enabled(self, ctx):
         return True
 
     def collect(self, ctx):

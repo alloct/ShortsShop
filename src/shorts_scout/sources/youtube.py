@@ -13,9 +13,8 @@ from datetime import UTC, timedelta
 
 from pydantic import ValidationError
 
-from shorts_scout.config import Config
 from shorts_scout.http import FetchError, fetch
-from shorts_scout.models import Item, YouTubeInfo
+from shorts_scout.models import Item, Kind, YouTubeInfo
 from shorts_scout.sources.base import Collected, Context, SourceError
 
 log = logging.getLogger(__name__)
@@ -57,8 +56,8 @@ def explain(exc: FetchError) -> str:
 class YouTubeSource:
     name = "youtube"
 
-    def enabled(self, config: Config) -> bool:
-        return config.youtube.enabled and bool(config.youtube.queries)
+    def enabled(self, ctx: Context) -> bool:
+        return ctx.config.youtube.enabled and bool(ctx.config.youtube.queries)
 
     def collect(self, ctx: Context) -> Collected:
         if not ctx.secrets.youtube_api_key:
@@ -165,6 +164,7 @@ def to_item(video: dict) -> Item | None:
         return Item(
             key=f"youtube:{video['id']}",
             source="youtube",
+            kind=Kind.VIDEO,
             publisher="YouTube",
             title=snippet["title"],
             url=f"https://www.youtube.com/watch?v={video['id']}",

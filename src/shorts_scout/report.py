@@ -53,6 +53,7 @@ def render(result: RunResult) -> str:
         lines.append(f"     Why: {'; '.join(c.reasons)}")
         for item in c.items:
             lines += _item_lines(item)
+        lines += [f"     (only shown here) {note}" for note in c.local_notes]
     if any(i.youtube for c in result.candidates for i in c.items):
         lines += [
             "",

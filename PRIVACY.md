@@ -13,6 +13,7 @@ by the [Google Privacy Policy](https://policies.google.com/privacy).
 |---|---|
 | YouTube video titles, links, channel names, lengths and figures | At most 28 days by default, never more than 29 |
 | News headlines, links and dates | The same |
+| Steam player counts for the games you track | The same |
 | Ideas waiting to be posted | Until posted, or until they are out of date |
 | Counts of API requests, failures and run times | Counts are cleared within days. The rest stays until you delete the data folder |
 
@@ -26,6 +27,7 @@ The app does not sign in to anyone's YouTube account or collect data about its u
 **Your AI provider** (whichever you choose in `config.yaml`) receives:
 - your creator profile: games, format, tone, footage, past hits and flops, topics to avoid
 - news headlines, the outlet's name and publish times
+- Steam player counts and official game news headlines
 - **only if you turn on `share_youtube_with_ai`:** YouTube video titles and publish times
 
 It never receives YouTube figures, channel names, links, your other keys or your Discord webhook.
@@ -42,5 +44,8 @@ It never receives YouTube figures, channel names, links, your other keys or your
 **Discord** receives the finished ideas with source links, and YouTube titles, channel names and
 figures for any linked videos. Posts stay in your channel until someone deletes them.
 
-**YouTube** receives your search queries. **News sites** see a normal feed request from your
+**Twitch** is off by default. If you turn it on, Twitch sees which games you look up. Its data is
+never saved, sent to the AI or posted.
+
+**YouTube** receives your search queries. **Steam** sees which games you track. **News sites** see a normal feed request from your
 internet address.

@@ -27,6 +27,9 @@ uv run shorts-scout run-once             # one real run
 uv run shorts-scout run                  # keeps running every 3 hours
 ```
 
+Steam player counts need about 5 days of history before unusual rises can be spotted, so leave
+`run` going. Steam needs no key. Twitch is optional and off by default.
+
 You can edit what the AI is told in `config/judge_prompt.md`. See [PRIVACY.md](PRIVACY.md) for
 what is sent where.
 
