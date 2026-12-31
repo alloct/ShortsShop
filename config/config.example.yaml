@@ -1,0 +1,83 @@
+# shorts-scout settings. Copy this file to "config.yaml" in the same folder.
+# Secrets (API keys) do NOT go here. They go in ".env".
+
+# The games you make Shorts about. These get a big ranking boost.
+# Names should match an entry in "known_games" below, or be added there
+# if you want nicknames to be recognised too.
+my_games:
+  - Minecraft
+  - Fortnite
+
+youtube:
+  enabled: true
+  # Each query uses one search per run. With the default 3-hour schedule there
+  # are 8 runs a day, so 4 queries = 32 searches a day.
+  queries:
+    - minecraft
+    - fortnite
+    - gaming news
+    - new game update
+  region: US             # two-letter country code
+  language: en           # two-letter language code
+  lookback_hours: 48     # only videos published this recently
+  results_per_query: 25  # 1 to 50
+  # Google allows 100 searches a day by default. We stop at 80 for safety.
+  daily_search_budget: 80
+
+rss:
+  enabled: true
+  max_age_hours: 48
+  # Before adding a feed, check that the publisher's terms allow this use.
+  # COMPLIANCE.md lists popular feeds that were left out, and why.
+  feeds:
+    - name: Gematsu
+      url: https://www.gematsu.com/feed
+    - name: Massively OP
+      url: https://massivelyop.com/feed/
+    - name: Xbox Wire
+      url: https://news.xbox.com/en-us/feed/
+    - name: GamingOnLinux
+      url: https://www.gamingonlinux.com/article_rss.php
+
+detect:
+  max_candidates: 12     # most ideas to consider per run (1 to 12)
+  # Points: 3 if it is one of your games, 2 for each extra independent source
+  # (up to 4), 1 if there is news from the last 12 hours. Raise this to be pickier.
+  min_score: 2
+  repeat_after_days: 7   # do not bring back a story you were sent this recently
+
+# YouTube data must be deleted within 30 days, so this cannot go above 29.
+retention_days: 28
+
+# Games to recognise in headlines and video titles.
+known_games:
+  - {name: Minecraft}
+  - {name: Fortnite}
+  - {name: Roblox}
+  - {name: Grand Theft Auto, aliases: [GTA, GTA 5, GTA V, GTA 6, GTA VI, GTA Online]}
+  - {name: Call of Duty, aliases: [Warzone, Black Ops]}
+  - {name: Counter-Strike 2, aliases: [CS2, Counter-Strike, Counter Strike]}
+  - {name: Valorant}
+  - {name: League of Legends}
+  - {name: Dota 2}
+  - {name: Apex Legends}
+  - {name: Overwatch, aliases: [Overwatch 2]}
+  - {name: Marvel Rivals}
+  - {name: Elden Ring, aliases: [Nightreign]}
+  - {name: Helldivers 2, aliases: [Helldivers]}
+  - {name: Palworld}
+  - {name: Hollow Knight, aliases: [Silksong]}
+  - {name: Pokemon, aliases: [Pokémon]}
+  - {name: The Legend of Zelda, aliases: [Zelda, Ocarina of Time, Tears of the Kingdom]}
+  - {name: Mario Kart}
+  - {name: Genshin Impact}
+  - {name: World of Warcraft, aliases: [WoW]}
+  - {name: Final Fantasy XIV, aliases: [FFXIV, FF14]}
+  - {name: Monster Hunter}
+  - {name: Resident Evil}
+  - {name: Cyberpunk 2077, aliases: [Cyberpunk]}
+  - {name: Baldur's Gate 3, aliases: [BG3, Baldur’s Gate 3]}
+  - {name: Stardew Valley}
+  - {name: Terraria}
+  - {name: Rocket League}
+  - {name: Dead by Daylight, aliases: [DBD]}

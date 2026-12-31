@@ -1,0 +1,55 @@
+# Compliance notes for review
+
+Not legal advice. This lists what was checked, what was decided and what is still unclear.
+Sources were read on 30 December 2026.
+
+## YouTube
+
+| Topic | What the policy says | What the app does | Status |
+|---|---|---|---|
+| Quota | 100 searches a day, reset at midnight Pacific | Saved budget of 80, retries included | Clear |
+| Derived metrics | [Policy III.E.4](https://developers.google.com/youtube/terms/developer-policies) forbids new metrics made from API data. The [guide](https://developers.google.com/youtube/terms/developer-policies-guide) lists some simple sums as acceptable | Follows the stricter rule: no calculations. Figures, order and dates from YouTube never affect a score | Clear |
+| Storage | Delete or refresh within 30 days | Deletes after 28 days at the start of every run | Clear while the app runs. If it is switched off, old data stays until the next run or until the data folder is deleted |
+| Combining data | The guide says not to "merge or combine YouTube API data with any other data" | Links a video to news only when both name the same game. YouTube data stays separate and labelled. A YouTube match does count as one independent source in our score | **Unclear** |
+| Content type | Don't "infer or estimate the content category/type" of a video | Asks the API for the Gaming category, and looks for game names in titles | **Unclear** |
+| Discord posts | The 30-day limit covers stored data. Posts stay in Discord | Posts will include YouTube titles and figures as returned, and stay up | **Accepted by the project owner, not resolved.** Alternatives: post links only, or delete posts after 28 days |
+| Sending data to an AI provider | No clause found that names this. Rules on disclosure and redistribution may apply | Not built yet. Plan: titles and publish times only, and each deployer opts in | **Unclear** |
+| Branding | YouTube content must be shown with YouTube branding | To be checked before Discord posting is built | Open |
+| Privacy policy | Users must accept one before using the app | Planned for the setup wizard, with PRIVACY.md | Open |
+
+## News feeds
+
+Only headlines, links and dates are kept, never article text.
+
+**On by default.** All four worked when tested. No ban on this use was found, but the terms
+could not be fully confirmed:
+
+| Feed | Terms |
+|---|---|
+| Gematsu | No terms page found |
+| GamingOnLinux | No terms page found. The feed says "do not reproduce without consent" |
+| Massively OP | Terms page blocked our request, so **not read** |
+| Xbox Wire | Microsoft's terms page blocked our request, so **not read** |
+
+**Left out:**
+
+| Feed | Why |
+|---|---|
+| IGN, Eurogamer, Rock Paper Shotgun, VG247 | Ziff Davis terms ban using content for data analysis or in operating any software, including AI |
+| Polygon | Valnet terms ban automatic downloading and use in developing software |
+| PlayStation Blog | Terms ban automated access and text or data mining |
+| Nintendo Life, Push Square | Terms ban storing content in another retrieval system |
+| Kotaku | Terms ban automated systems |
+| PC Gamer, GamesRadar, GameSpot, Destructoid, Siliconera | Terms could not be read |
+
+## Twitch (not built yet)
+
+The [developer agreement](https://legal.twitch.com/legal/developer-agreement/) limits caching to
+24 hours and bans sharing Twitch data, or insights from it, with third parties without written
+permission. Plan: off by default, deleted after 24 hours, used only for local ranking, and never
+sent to an AI provider or Discord.
+
+## Steam (not built yet)
+
+The "most played" endpoint isn't in Valve's documentation, so the plan uses the documented
+player-count endpoint with an editable list of games. Limit: 100,000 calls a day.

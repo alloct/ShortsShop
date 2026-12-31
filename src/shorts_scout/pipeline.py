@@ -1,0 +1,54 @@
+"""One full run: purge, collect, detect."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Sequence
+from datetime import timedelta
+
+from shorts_scout.detect import find_candidates
+from shorts_scout.logs import redact
+from shorts_scout.models import Item, RunResult, SourceReport
+from shorts_scout.sources.base import Context, Source, SourceError
+
+log = logging.getLogger(__name__)
+
+
+def collect(ctx: Context, sources: Sequence[Source]) -> tuple[list[Item], list[SourceReport]]:
+    items: list[Item] = []
+    reports = []
+    for source in sources:
+        if not source.enabled(ctx.config):
+            continue
+        try:
+            found = source.collect(ctx)
+        except SourceError as exc:
+            message = redact(str(exc))
+            log.warning("Source %s failed: %s", source.name, message)
+            reports.append(SourceReport(name=source.name, ok=False, messages=[message]))
+        except Exception as exc:  # one broken source must never stop the run
+            log.exception("Source %s failed unexpectedly", source.name)
+            message = f"Unexpected problem ({type(exc).__name__}). See the log."
+            reports.append(SourceReport(name=source.name, ok=False, messages=[message]))
+        else:
+            items += found.items
+            reports.append(
+                SourceReport(
+                    name=source.name,
+                    ok=True,
+                    item_count=len(found.items),
+                    messages=[redact(m) for m in found.messages],
+                )
+            )
+    return items, reports
+
+
+def run_pipeline(ctx: Context, sources: Sequence[Source]) -> RunResult:
+    removed = ctx.storage.purge(ctx.now, ctx.config.retention_days)
+    if removed:
+        log.info("Deleted %d stored items older than %d days", removed, ctx.config.retention_days)
+    items, reports = collect(ctx, sources)
+    ctx.storage.save_items(items, ctx.now)
+    since = ctx.now - timedelta(days=ctx.config.detect.repeat_after_days)
+    candidates = find_candidates(items, ctx.storage.sent_since(since), ctx.config, ctx.now)
+    return RunResult(started_at=ctx.now, reports=reports, candidates=candidates)
